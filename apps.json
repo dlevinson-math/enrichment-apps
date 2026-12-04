@@ -929,5 +929,20 @@
     "chapter": 4,
     "chapterTitle": "Using Bar Models: Addition and Subtraction",
     "note": "Cover the extra, split what is left: two bars find both numbers, then check both clues."
+  },
+  {
+    "order": 133,
+    "grade": "Grade 1",
+    "week": 14,
+    "activity": "The Great Dice Race",
+    "sourceUrl": "https://claude.ai/artifact/TQn77RUw1eWk2XfG7CtFic",
+    "path": "mif-lessons/grade-1-1-5-a-the-great-dice-race/index.html",
+    "builtOn": "2026-11-15",
+    "publishedOn": "2026-12-04",
+    "source": "mif",
+    "mifLesson": "1.5-A",
+    "chapter": 5,
+    "chapterTitle": "Addition and Subtraction Within 20",
+    "note": "Roll two dice to race horses 1–12, then list the ways to make 7, 3 and every sum"
   }
 ]

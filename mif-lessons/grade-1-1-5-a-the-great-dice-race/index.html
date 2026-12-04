@@ -1,0 +1,561 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Great Dice Race</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout: a race-day program. Big step tabs across the top follow the worksheet parts;
+   each step is one stage with the dice and the 12-lane track as the stars. */
+:root{
+  --bg:#EEF4EA; --card:#FFFFFF; --ink:#18261D; --muted:#55655A; --line:#C9D6CB;
+  --turf:#23803F; --on-turf:#FFFFFF; --turf-soft:#DCEFDF;
+  --red:#D43535; --blue:#2466CC; --pip:#FFFFFF;
+  --gold:#E9A800; --gold-soft:#FFF3CC; --try-soft:#FFE9DD; --try:#B4491A;
+  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1711; --card:#1A251D; --ink:#EAF2EA; --muted:#A3B3A6; --line:#35463A;
+    --turf:#55C27A; --on-turf:#0B1A10; --turf-soft:#1F3A28;
+    --red:#E25555; --blue:#4D8DF0; --pip:#FFFFFF;
+    --gold:#F3BE2E; --gold-soft:#3D3212; --try-soft:#40261A; --try:#FFA77D;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1711; --card:#1A251D; --ink:#EAF2EA; --muted:#A3B3A6; --line:#35463A;
+  --turf:#55C27A; --on-turf:#0B1A10; --turf-soft:#1F3A28;
+  --red:#E25555; --blue:#4D8DF0; --pip:#FFFFFF;
+  --gold:#F3BE2E; --gold-soft:#3D3212; --try-soft:#40261A; --try:#FFA77D;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--body); font-weight:700;
+  font-size:clamp(18px,1.55vw,26px); line-height:1.35; -webkit-tap-highlight-color:transparent;
+  padding-block:14px 28px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.wrap{max-width:1500px; margin:0 auto; display:flex; flex-direction:column; gap:14px}
+button{font:inherit; color:inherit; cursor:pointer}
+button:focus-visible{outline:4px solid var(--gold); outline-offset:2px}
+h1,h2{font-family:var(--display); margin:0; line-height:1.05; text-wrap:balance}
+
+header{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+header h1{font-size:clamp(28px,3.2vw,52px); font-weight:800}
+header p{margin:2px 0 0; font-size:.72em; color:var(--muted)}
+.tools{margin-left:auto; display:flex; gap:10px; flex-wrap:wrap}
+.ghost{border:2px solid var(--line); background:var(--card); border-radius:14px; padding:.45em .9em; font-size:.78em; min-height:48px}
+.ghost:hover{border-color:var(--ink)}
+
+nav{display:flex; gap:8px; overflow-x:auto; padding:4px 2px 6px}
+nav button{flex:none; border:2px solid var(--line); background:var(--card); border-radius:999px; padding:.4em 1em; min-height:52px;
+  font-family:var(--display); font-size:.95em; display:flex; align-items:center; gap:.45em; white-space:nowrap}
+nav button b{display:grid; place-items:center; width:1.5em; height:1.5em; border-radius:50%; background:var(--turf-soft); font-size:.85em}
+nav button[aria-selected="true"]{background:var(--turf); color:var(--on-turf); border-color:var(--turf)}
+nav button[aria-selected="true"] b{background:var(--on-turf); color:var(--turf)}
+
+.stage{background:var(--card); border:2px solid var(--line); border-radius:22px; padding:clamp(14px,2vw,30px); display:flex; flex-direction:column; gap:clamp(12px,1.4vw,22px); min-width:0}
+.ask{font-family:var(--display); font-size:clamp(24px,2.6vw,44px); font-weight:700; margin:0; line-height:1.12; text-wrap:balance}
+.sub{margin:0; color:var(--muted); font-size:.9em}
+.row{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+.center{justify-content:center}
+.big{border:0; background:var(--turf); color:var(--on-turf); border-radius:18px; padding:.5em 1.2em; min-height:60px; font-family:var(--display); font-size:1.15em; font-weight:700}
+.big:disabled,.mid:disabled{opacity:.4; cursor:default}
+.mid{border:2.5px solid var(--ink); background:var(--card); border-radius:16px; padding:.4em 1em; min-height:54px; font-size:.9em}
+.mid[aria-pressed="true"]{background:var(--ink); color:var(--card)}
+.say{margin:0; padding:.6em .9em; border-radius:16px; background:var(--turf-soft); font-size:1.02em; min-height:2.6em; display:flex; align-items:center; gap:.5em; flex-wrap:wrap}
+.say.try{background:var(--try-soft)}
+.say.win{background:var(--gold-soft)}
+.say:empty{display:none}
+label.opt{display:flex; align-items:center; gap:.5em; font-size:.8em; color:var(--muted); min-height:44px}
+label.opt input{width:1.4em; height:1.4em; accent-color:var(--turf)}
+
+/* dice */
+.die{display:inline-grid; grid-template:repeat(3,1fr)/repeat(3,1fr); width:1em; height:1em; padding:.13em; border-radius:.2em; vertical-align:middle; flex:none; font-size:var(--d,3em); border:0}
+.die.red{background:var(--red)} .die.blue{background:var(--blue)}
+.die i{border-radius:50%; margin:.03em}
+.die i.on{background:var(--pip)}
+.die.hide i.on{background:transparent}
+.die.hide{position:relative}
+.die.hide::after{content:"?"; position:absolute; inset:0; display:grid; place-items:center; color:var(--pip); font-family:var(--display); font-size:.6em}
+button.die{cursor:pointer}
+button.die[aria-pressed="true"]{outline:5px solid var(--gold); outline-offset:3px}
+.sum{display:flex; align-items:center; justify-content:center; gap:.35em; font-family:var(--display); font-size:clamp(34px,4.5vw,72px); font-weight:800; flex-wrap:wrap}
+.sum .die{--d:1.7em}
+@keyframes tumble{0%{transform:rotate(-25deg) scale(.7)}60%{transform:rotate(8deg) scale(1.08)}100%{transform:none}}
+.die.roll{animation:tumble .35s ease-out}
+@media (prefers-reduced-motion: reduce){.die.roll{animation:none}}
+
+.pad{display:grid; grid-template-columns:repeat(auto-fit,minmax(64px,1fr)); gap:10px}
+.num{border:2.5px solid var(--line); background:var(--card); border-radius:16px; min-height:64px; font-family:var(--display); font-size:1.5em; font-weight:700; position:relative}
+.num:hover{border-color:var(--ink)}
+.num.sel{background:var(--gold-soft); border-color:var(--gold)}
+.num .v{position:absolute; top:2px; right:8px; font-size:.5em; color:var(--gold)}
+
+/* race */
+.race{display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:clamp(14px,2vw,30px); align-items:start}
+.side{display:flex; flex-direction:column; gap:14px; min-width:0}
+.track{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:clamp(2px,.5vw,8px); background:var(--turf-soft); border-radius:16px; padding:clamp(6px,1vw,14px)}
+.lane{display:flex; flex-direction:column; gap:3px; align-items:stretch; border:0; background:none; padding:0; min-width:0}
+.lane .over{height:1.2em; font-size:.6em; text-align:center; color:var(--muted)}
+.lane .box{aspect-ratio:1.25; max-height:5.2vh; min-height:14px; border:2px solid var(--line); border-radius:5px; background:var(--card)}
+.lane .box.on{background:var(--turf); border-color:var(--turf)}
+.lane .box.new{background:var(--gold); border-color:var(--gold)}
+.lane .hn{margin-top:4px; border-radius:10px; background:var(--card); border:2.5px solid var(--ink); font-family:var(--display); font-size:clamp(15px,1.6vw,28px); font-weight:700; min-height:44px; display:grid; place-items:center; position:relative}
+.lane.pick .hn{background:var(--gold-soft); border-color:var(--gold)}
+.lane.pick .hn::after{content:"★"; position:absolute; top:-.95em; font-size:.6em; color:var(--gold)}
+.lane:hover .hn{background:var(--turf-soft)}
+.count{font-family:var(--display); font-size:1.1em}
+
+/* ways */
+.ways{display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:clamp(14px,2vw,30px); align-items:start}
+.picker{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.picker .die{--d:clamp(44px,4.4vw,72px)}
+.picker span{width:3.2em; font-size:.85em}
+.list{display:flex; flex-direction:column; gap:8px; min-height:3em; padding:10px; border:2px dashed var(--line); border-radius:16px}
+.list .w{display:flex; align-items:center; gap:.4em; font-family:var(--display); font-size:1.2em}
+.list .w .die{--d:1.5em}
+.pairs{display:flex; flex-wrap:wrap; gap:10px 18px}
+.pair{display:inline-flex; align-items:center; gap:.25em; font-family:var(--display); font-size:1.15em}
+.pair .die{--d:1.6em}
+
+/* every sum */
+.scroll{overflow-x:auto}
+table.es{border-collapse:separate; border-spacing:5px; margin:0 auto}
+table.es th{font-family:var(--display); font-size:1.1em; padding:0 .2em}
+table.es td button{width:clamp(44px,4.6vw,76px); height:clamp(48px,4.6vw,76px); border-radius:12px; border:2.5px solid var(--line); background:var(--card); font-family:var(--display); font-size:1.3em}
+table.es td button.ok{background:var(--turf-soft); border-color:var(--turf)}
+table.es td button.no{background:var(--try-soft); border-color:var(--try)}
+table.g36{border-collapse:separate; border-spacing:4px; margin:0 auto}
+table.g36 th .die{--d:clamp(26px,2.6vw,44px)}
+table.g36 td button{width:clamp(34px,3.4vw,58px); height:clamp(34px,3.4vw,58px); border-radius:10px; border:2px solid var(--line); background:var(--card); font-family:var(--display); font-size:1em}
+table.g36 td button.hl{background:var(--gold); border-color:var(--gold); color:#18261D}
+
+/* class chart */
+.bars{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:clamp(2px,.5vw,8px); align-items:end; height:clamp(180px,34vh,380px); background:var(--turf-soft); border-radius:16px; padding:10px clamp(6px,1vw,14px) 0}
+.bar{display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; min-width:0}
+.bar span{font-size:.6em; font-variant-numeric:tabular-nums}
+.bar i{display:block; width:100%; background:var(--turf); border-radius:6px 6px 0 0}
+.axis{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:clamp(2px,.5vw,8px); padding:4px clamp(6px,1vw,14px); text-align:center; font-family:var(--display)}
+.axis.w{color:var(--muted); font-size:.75em; font-family:var(--body)}
+.qnav{display:flex; gap:8px; flex-wrap:wrap}
+.qnav button{min-width:56px; height:56px; padding:0 .7em; border-radius:28px; border:2.5px solid var(--line); background:var(--card); font-family:var(--display); font-size:1.05em}
+.qnav button[aria-pressed="true"]{background:var(--ink); color:var(--card); border-color:var(--ink)}
+
+@media (max-width:820px){
+  .race,.ways{grid-template-columns:minmax(0,1fr)}
+  .race .side{order:-1}
+  .tools{margin-left:0}
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>The Great Dice Race</h1>
+      <p>Grade 1 · Math in Focus Ch 5 · Lesson 1.5-A</p>
+    </div>
+    <div class="tools">
+      <button class="ghost" id="resetBtn">Start over</button>
+      <button class="ghost" id="fsBtn">Full screen</button>
+    </div>
+  </header>
+  <nav id="nav" role="tablist" aria-label="Steps"></nav>
+  <section class="stage" id="stage" aria-live="polite"></section>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $ = s => document.querySelector(s);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const rnd = () => 1 + Math.floor(Math.random()*6);
+
+/* ---------- the math (all answers come from here) ---------- */
+function allWays(sum, five){            // every (red, blue) roll that makes this sum
+  const out = [];
+  for(let r=1;r<=6;r++) for(let b=(five?5:1); b<=(five?5:6); b++) if(r+b===sum) out.push([r,b]);
+  return out;
+}
+const nWays = (sum, five) => allWays(sum, five).length;
+function unordered(sum){ return allWays(sum).filter(([r,b]) => r<=b).length; }
+function countOn(a,b){                  // "Start from the bigger die and count on."
+  const big=Math.max(a,b), small=Math.min(a,b), seq=[];
+  for(let i=1;i<=small;i++) seq.push(big+i);
+  return `Start from the bigger die and count on. ${big} … ${seq.join(', ')}.`;
+}
+function leaders(counts){
+  const m = Math.max(...counts.slice(1));
+  return {max:m, who: m===0 ? [] : counts.map((c,i)=> i>0 && c===m ? i : 0).filter(Boolean)};
+}
+const andList = a => a.length<2 ? a.join('') : a.slice(0,-1).join(', ') + ' and ' + a[a.length-1];
+const orList = a => a.length<2 ? a.join('') : a.slice(0,-1).join(', ') + ' or ' + a[a.length-1];
+const plural = (n,w) => `${n} ${w}${n===1?'':(w==='box'?'es':'s')}`;
+
+/* ---------- pieces ---------- */
+function die(v, color, extra){
+  const on = PIPS[v] || [];
+  let h = `<span class="die ${color} ${extra||''}" role="img" aria-label="${color} ${v}">`;
+  for(let i=0;i<9;i++) h += `<i class="${on.includes(i)?'on':''}"></i>`;
+  return h + '</span>';
+}
+function dieBtn(v, color, act, pressed){
+  const on = PIPS[v];
+  let h = `<button class="die ${color}" data-act="${act}" data-v="${v}" aria-pressed="${!!pressed}" aria-label="${color} ${v}">`;
+  for(let i=0;i<9;i++) h += `<i class="${on.includes(i)?'on':''}"></i>`;
+  return h + '</button>';
+}
+const pair = (r,b,withSum) => `<span class="pair">${die(r,'red')}+${die(b,'blue')}${withSum?` = ${r+b}`:''}</span>`;
+
+/* ---------- state ---------- */
+const TABS = [['warm','Warm-up','0'],['pick','Pick','1'],['race','Race','2'],['ways','Ways','3'],['every','Every sum','★'],['talk','Talk','?']];
+let S;
+function fresh(){
+  S = {
+    tab:'warm',
+    warm:{r:rnd(), b:rnd(), hidden:false, keep:false, msg:'', cls:'', timer:0},
+    votes:Array(13).fill(0), voteLog:[],
+    race:{counts:Array(13).fill(0), n:0, goal:30, cur:null, awaiting:false, five:false, real:false, msg:'', cls:'', last:0, fast:0, qmsg:'', qcls:''},
+    ways:{target:7, r:0, b:0, lists:{7:[],3:[],12:[]}, msg:'', cls:''},
+    every:{vals:{}, marks:{}, msg:'', cls:'', grid:false, hl:0, tied:[], tmsg:'', tcls:''},
+    talk:{q:1, ev:{}, chart:Array(13).fill(0), cn:0, showWays:false, jmsg:'', jcls:'', j:0}
+  };
+}
+
+/* ---------- render ---------- */
+function renderNav(){
+  $('#nav').innerHTML = TABS.map(([k,l,n]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab===k}"><b>${n}</b>${l}</button>`).join('');
+}
+function render(){
+  renderNav();
+  $('#stage').innerHTML = VIEW[S.tab]();
+  S.anim = false;
+}
+const say = (msg, cls) => `<p class="say ${cls||''}">${msg||''}</p>`;
+
+const VIEW = {
+  warm(){
+    const w = S.warm, h = w.hidden ? 'hide' : '';
+    return `
+      <p class="ask">How many dots? Show it on your fingers.</p>
+      <div class="sum">${die(w.r,'red',h+(S.anim?' roll':''))}+${die(w.b,'blue',h+(S.anim?' roll':''))}= ?</div>
+      <div class="pad">${[2,3,4,5,6,7,8,9,10,11,12].map(n=>`<button class="num" data-act="warmAns" data-v="${n}">${n}</button>`).join('')}</div>
+      ${say(w.msg, w.cls)}
+      <p class="sub">How did you add?</p>
+      <div class="row">
+        <button class="mid" data-act="warmHow" data-v="on">Count on</button>
+        <button class="mid" data-act="warmHow" data-v="dbl">Doubles</button>
+        <button class="mid" data-act="warmHow" data-v="ten">Make ten</button>
+      </div>
+      <div class="row">
+        <button class="big" data-act="warmNew">New dice</button>
+        <button class="mid" data-act="warmPeek">Peek again</button>
+        <label class="opt"><input type="checkbox" id="keepDice" data-act="warmKeep" ${w.keep?'checked':''}> Keep the dice showing</label>
+      </div>`;
+  },
+  pick(){
+    const total = S.voteLog.length;
+    const last = S.voteLog[total-1];
+    return `
+      <p class="ask">Horses 1 to 12 race. Which horse will win?</p>
+      <p class="sub">Roll two dice. Add. That horse moves 1 box. Tap your horse. A class can tap one time for each vote.</p>
+      <div class="pad">${[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>`<button class="num ${S.votes[n]?'sel':''}" data-act="vote" data-v="${n}" aria-label="Horse ${n}, ${S.votes[n]} votes">${n}${S.votes[n]?`<span class="v">★${S.votes[n]>1?S.votes[n]:''}</span>`:''}</button>`).join('')}</div>
+      ${say(total ? (total===1 ? `You pick horse ${last}. Let's race and see!` : `${total} picks so far. Let's race and see!`) : '', 'win')}
+      <div class="row">
+        <button class="big" data-tab="race">Go to the race</button>
+        <button class="mid" data-act="voteUndo" ${total?'':'disabled'}>Undo</button>
+        <button class="mid" data-act="voteClear" ${total?'':'disabled'}>Clear picks</button>
+      </div>`;
+  },
+  race(){
+    const R = S.race, done = R.n >= R.goal, L = leaders(R.counts);
+    const lanes = [1,2,3,4,5,6,7,8,9,10,11,12].map(h => {
+      const c = R.counts[h]; let boxes = '';
+      for(let i=10;i>=1;i--) boxes += `<span class="box ${i<=c?'on':''} ${(h===R.last && i===Math.min(c,10))?'new':''}"></span>`;
+      return `<button class="lane ${S.votes[h]?'pick':''}" data-act="lane" data-v="${h}" aria-label="Horse ${h}, ${plural(c,'box')}">
+        <span class="over">${c>10?'+'+(c-10):''}</span>${boxes}<span class="hn">${h}</span></button>`;
+    }).join('');
+    let dice;
+    if(R.real) dice = `<div class="sum">${dieBtn(R.cur.r,'red','realR')}+${R.five?die(5,'blue'):dieBtn(R.cur.b,'blue','realB')}</div><p class="sub">Roll your real dice. Tap a die here to match. Then tap the horse.</p>`;
+    else if(R.cur) dice = `<div class="sum">${die(R.cur.r,'red',S.anim?'roll':'')}+${die(R.cur.b,'blue',S.anim?'roll':'')}</div>`;
+    else dice = `<div class="sum">${die(1,'red','hide')}+${die(R.five?5:1,'blue',R.five?'':'hide')}</div>`;
+    let end = '';
+    if(done){
+      const lead = L.who.length===1 ? `Horse ${L.who[0]} is ahead with ${plural(L.max,'box')}.` : `Horses ${andList(L.who)} are tied with ${plural(L.max,'box')}.`;
+      end = `${say(`${R.n} rolls done. ${lead}`,'win')}
+        <p class="ask" style="font-size:1.25em">Which horse never moved? Tap it.</p>
+        ${say(R.qmsg, R.qcls)}
+        <div class="row"><button class="mid" data-act="raceMore">Roll 30 more</button><button class="mid" data-act="raceNew">New race</button><button class="big" data-tab="ways">Count the ways</button></div>`;
+    }
+    return `
+      <p class="ask">${R.five ? 'Roll one die. Add 5.' : 'Roll two dice. Add.'} Shade one box for that horse.</p>
+      <div class="race">
+        <div><div class="track">${lanes}</div></div>
+        <div class="side">
+          ${dice}
+          ${say(R.msg, R.cls)}
+          <div class="row">
+            ${R.real ? '' : `<button class="big" data-act="roll" ${done||R.awaiting||R.fast?'disabled':''}>Roll</button>
+            <button class="mid" data-act="fast" ${done||R.awaiting||R.fast?'disabled':''}>Roll 10 fast</button>`}
+            <span class="count">Rolls: ${Math.min(R.n,R.goal)} of ${R.goal}</span>
+          </div>
+          ${end}
+          <label class="opt"><input type="checkbox" id="optFive" data-act="optFive" ${R.five?'checked':''}> Easier: one die plus 5</label>
+          <label class="opt"><input type="checkbox" id="optReal" data-act="optReal" ${R.real?'checked':''}> We have real dice</label>
+        </div>
+      </div>`;
+  },
+  ways(){
+    const W = S.ways, t = W.target, list = W.lists[t];
+    const both = W.r && W.b;
+    const row = (color, act, cur) => `<div class="picker"><span>${color==='red'?'Red':'Blue'}</span>${[1,2,3,4,5,6].map(v=>dieBtn(v,color,act,cur===v)).join('')}</div>`;
+    const done7 = W.lists[7].length===nWays(7), done3 = W.lists[3].length===nWays(3);
+    return `
+      <p class="ask">Find every way to make ${t}.</p>
+      <div class="row">
+        ${[7,3,12].map(n=>`<button class="mid" data-act="wTarget" data-v="${n}" aria-pressed="${t===n}">Make ${n}</button>`).join('')}
+      </div>
+      <div class="ways">
+        <div class="side">
+          ${row('red','wR',W.r)}
+          ${row('blue','wB',W.b)}
+          <div class="sum" style="font-size:clamp(28px,3.4vw,56px)">${W.r?die(W.r,'red'):die(1,'red','hide')}+${W.b?die(W.b,'blue'):die(1,'blue','hide')}= ${both ? W.r+W.b : '?'}</div>
+          <div class="row"><button class="big" data-act="wAdd" ${both?'':'disabled'}>Add to my list</button></div>
+          ${say(W.msg, W.cls)}
+        </div>
+        <div class="side">
+          <p class="sub">Ways to make ${t}</p>
+          <div class="list">${list.map(([r,b])=>`<span class="w">${die(r,'red')}+${die(b,'blue')}= ${t}</span>`).join('') || '<span class="sub">Your list is empty.</span>'}</div>
+          <p class="count">${t} has ${plural(list.length,'way')} so far.</p>
+          <div class="row"><button class="mid" data-act="wCheck">Check my list</button><button class="mid" data-act="wClear" ${list.length?'':'disabled'}>Clear list</button></div>
+          ${done7&&done3 ? say('7 has 6 ways. 3 has 2 ways. Which horse moves more?','win') : ''}
+        </div>
+      </div>`;
+  },
+  every(){
+    const E = S.every, sums=[2,3,4,5,6,7,8,9,10,11,12];
+    const grid = !E.grid ? '' : `<div class="scroll"><table class="g36" aria-label="All 36 rolls">
+        <tr><th></th>${[1,2,3,4,5,6].map(b=>`<th>${die(b,'blue')}</th>`).join('')}</tr>
+        ${[1,2,3,4,5,6].map(r=>`<tr><th>${die(r,'red')}</th>${[1,2,3,4,5,6].map(b=>`<td><button data-act="g36" data-v="${r+b}" class="${E.hl===r+b?'hl':''}">${r+b}</button></td>`).join('')}</tr>`).join('')}
+      </table></div>
+      ${say(E.hl ? `${E.hl} shows up ${plural(nWays(E.hl),'time')}. So ${E.hl} has ${plural(nWays(E.hl),'way')}.` : 'Each box is one roll. Tap a number to find all its ways.')}`;
+    return `
+      <p class="ask">How many ways can two dice make each sum?</p>
+      <p class="sub">Tap a box to count up. Then check.</p>
+      <div class="scroll"><table class="es">
+        <tr><th>Sum</th>${sums.map(s=>`<th>${s}</th>`).join('')}</tr>
+        <tr><th>Ways</th>${sums.map(s=>`<td><button data-act="esTap" data-v="${s}" class="${E.marks[s]||''}" aria-label="Ways to make ${s}: ${E.vals[s]||'empty'}">${E.vals[s]||''}</button></td>`).join('')}</tr>
+      </table></div>
+      <div class="row center"><button class="big" data-act="esCheck">Check</button><button class="mid" data-act="esGrid" aria-pressed="${E.grid}">Show all 36 rolls</button></div>
+      ${say(E.msg, E.cls)}
+      ${grid}
+      <p class="ask" style="font-size:1.3em">Which 2 horses are tied for last? Tap two.</p>
+      <div class="pad">${[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>`<button class="num ${E.tied.includes(n)?'sel':''}" data-act="tied" data-v="${n}">${n}</button>`).join('')}</div>
+      ${say(E.tmsg, E.tcls)}`;
+  },
+  talk(){
+    const T = S.talk, q = T.q, ev = T.ev;
+    const qn = `<div class="qnav">${[1,2,3,4].map(i=>`<button data-act="q" data-v="${i}" aria-pressed="${q===i}">${i}</button>`).join('')}<button data-act="q" data-v="5" aria-pressed="${q===5}">Journal</button></div>`;
+    let body = '';
+    if(q===1) body = `<p class="ask">Why did horse 1 never move?</p>
+      <div class="row"><button class="big" data-act="ev" data-v="small">Show the smallest roll</button></div>
+      ${ev.small ? `<div class="sum">${pair(1,1,true)}</div>${say('The smallest sum is 2. No roll makes 1.')}` : ''}`;
+    if(q===2) body = `<p class="ask">Why is 7 ahead? Is 7 just lucky?</p>
+      <p class="sub">How many ways can the dice make 7? How many make 12?</p>
+      <div class="row"><button class="big" data-act="ev" data-v="w7">Ways to make 7</button><button class="big" data-act="ev" data-v="w12">Ways to make 12</button></div>
+      ${ev.w7 ? `<div class="pairs">${allWays(7).map(([r,b])=>pair(r,b)).join('')}</div>${say(`7 has ${plural(nWays(7),'way')}.`)}` : ''}
+      ${ev.w12 ? `<div class="pairs">${allWays(12).map(([r,b])=>pair(r,b)).join('')}</div>${say(`12 has ${plural(nWays(12),'way')}.`)}` : ''}
+      ${ev.w7&&ev.w12 ? say('More ways means more moves. That is why 7 gets ahead.','win') : ''}`;
+    if(q===3) body = `<p class="ask">Same roll?</p>
+      <div class="sum" style="gap:1em">${pair(3,4)}<span>${pair(4,3)}</span></div>
+      <p class="sub">Red 3, blue 4. Red 4, blue 3.</p>
+      <div class="row"><button class="big" data-act="ev" data-v="same">Same</button><button class="big" data-act="ev" data-v="diff">Not the same</button></div>
+      ${ev.same ? say('Look at the red die. First it shows 3. Then it shows 4. Look again.','try') : ''}
+      ${ev.diff ? say('Right. The red die changed. They are 2 ways to make 7.','win') : ''}`;
+    if(q===4){
+      const m = Math.max(1, ...T.chart.slice(1)), L = leaders(T.chart);
+      const bars = [1,2,3,4,5,6,7,8,9,10,11,12].map(h=>`<div class="bar"><span>${T.cn?T.chart[h]:''}</span><i style="height:${T.chart[h]/m*88}%"></i></div>`).join('');
+      const cap = !T.cn ? 'Add rolls to make one big class chart.' :
+        `${T.cn} rolls. ${L.who.length===1 ? `Horse ${L.who[0]} has the most: ${L.max}.` : `Horses ${andList(L.who)} are tied for the most: ${L.max}.`} Horse 1 has ${T.chart[1]}.`;
+      const R = S.race;
+      body = `<p class="ask">What shape does the class chart make?</p>
+        <div><div class="bars" role="img" aria-label="Class chart of rolls for horses 1 to 12">${bars}</div>
+        <div class="axis">${[1,2,3,4,5,6,7,8,9,10,11,12].map(h=>`<span>${h}</span>`).join('')}</div>
+        ${T.showWays ? `<div class="axis w">${[1,2,3,4,5,6,7,8,9,10,11,12].map(h=>`<span>${nWays(h)}</span>`).join('')}</div><p class="sub" style="text-align:center">Bottom row: how many ways to make each sum.</p>` : ''}</div>
+        ${say(cap)}
+        <div class="row">
+          <button class="big" data-act="cAdd" data-v="30">Add 30 rolls</button>
+          <button class="mid" data-act="cAdd" data-v="300">Add 300 rolls</button>
+          <button class="mid" data-act="cRace" ${R.n && !R.five ? '' : 'disabled'}>Add our race</button>
+          <button class="mid" data-act="cWays" aria-pressed="${T.showWays}">Show the ways</button>
+          <button class="mid" data-act="cClear" ${T.cn?'':'disabled'}>Clear chart</button>
+        </div>`;
+    }
+    if(q===5) body = `<p class="ask">Which horse would you pick next time? Why?</p>
+      <div class="pad">${[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>`<button class="num ${T.j===n?'sel':''}" data-act="journal" data-v="${n}">${n}</button>`).join('')}</div>
+      ${say(T.jmsg, T.jcls)}
+      <p class="sub">Draw or write your reason on your page.</p>`;
+    return qn + body + (q<5 ? '<p class="sub">Talk first. Then tap a button to see.</p>' : '');
+  }
+};
+
+/* ---------- actions ---------- */
+function warmFlash(){
+  const w = S.warm; clearTimeout(w.timer); w.hidden = false;
+  if(!w.keep) w.timer = setTimeout(() => { w.hidden = true; if(S.tab==='warm') render(); }, 2500);
+}
+function rollRace(){
+  const R = S.race;
+  R.cur = {r:rnd(), b: R.five ? 5 : rnd()}; S.anim = true;
+}
+function moveHorse(){
+  const R = S.race, s = R.cur.r + R.cur.b;
+  R.counts[s]++; R.n++; R.last = s;
+  R.msg = `${R.cur.r} + ${R.cur.b} = ${s}. Horse ${s} moves.`; R.cls = '';
+  if(R.n >= R.goal){ R.qmsg=''; }
+}
+function resetRace(keepModes){
+  const R = S.race, five = R.five, real = R.real;
+  clearInterval(R.fast);
+  S.race = {counts:Array(13).fill(0), n:0, goal:30, cur:null, awaiting:false, five:keepModes&&five, real:keepModes&&real, msg:'', cls:'', last:0, fast:0, qmsg:'', qcls:''};
+  if(S.race.real){ S.race.cur = {r:1, b:S.race.five?5:1}; S.race.awaiting = true; }
+}
+
+const ACT = {
+  warmAns(v){
+    const w = S.warm, s = w.r + w.b; w.hidden = false; clearTimeout(w.timer);
+    if(v===s){ w.msg = `Yes! ${w.r} + ${w.b} = ${s}.`; w.cls='win'; }
+    else { w.msg = `Not ${v} yet. ${countOn(w.r,w.b)} Try again.`; w.cls='try'; }
+  },
+  warmHow(v){
+    const w = S.warm, a = Math.max(w.r,w.b), b = Math.min(w.r,w.b), s = a+b; w.hidden=false; clearTimeout(w.timer); w.cls='';
+    if(v==='on') w.msg = countOn(a,b);
+    if(v==='dbl') w.msg = a===b ? `Doubles! ${a} + ${a} = ${s}.` : a-b===1 ? `Almost doubles. ${b} + ${b} = ${2*b}. 1 more is ${s}.` : `${a} and ${b} are not doubles. Try count on.`;
+    if(v==='ten'){
+      const need = 10-a, left = b-need;
+      w.msg = s<10 ? `${a} + ${b} is less than 10. No ten here. Try count on.` : left===0 ? `${a} and ${b} make 10.` : `${a} and ${need} make 10. ${left} more is ${s}.`;
+    }
+  },
+  warmNew(){ const w=S.warm; w.r=rnd(); w.b=rnd(); w.msg=''; w.cls=''; S.anim=true; warmFlash(); },
+  warmPeek(){ warmFlash(); },
+  warmKeep(v, el){ S.warm.keep = el.checked; warmFlash(); },
+  vote(v){ S.votes[v]++; S.voteLog.push(v); },
+  voteUndo(){ const v=S.voteLog.pop(); if(v) S.votes[v]--; },
+  voteClear(){ S.votes=Array(13).fill(0); S.voteLog=[]; },
+  roll(){ const R=S.race; if(R.n>=R.goal||R.awaiting) return; rollRace(); R.awaiting=true; R.last=0; R.msg='Add. Then tap the horse.'; R.cls=''; },
+  fast(){
+    const R=S.race; if(R.n>=R.goal||R.awaiting||R.fast) return;
+    let left = Math.min(10, R.goal-R.n);
+    const step = () => { rollRace(); moveHorse(); left--; if(left<=0 || R.n>=R.goal){ clearInterval(R.fast); R.fast=0; } };
+    if(reduced){ while(left>0) step(); return; }
+    step();
+    if(left>0) R.fast = setInterval(() => { if(S.race!==R) return; step(); if(S.tab==='race') render(); }, 380);
+  },
+  lane(h){
+    const R=S.race;
+    if(R.n>=R.goal){                       // "Which horse never moved?"
+      const c=R.counts[h], w=allWays(h,R.five);
+      if(c>0){ R.qmsg=`Horse ${h} moved ${plural(c,'box')}. Find an empty lane.`; R.qcls='try'; }
+      else if(w.length===0){
+        const lo = R.five ? 6 : 2, hi = R.five ? 11 : 12;
+        R.qmsg = h<lo ? `Yes. Horse ${h} can never move. The smallest roll is 1 + ${R.five?5:1} = ${lo}.` : `Yes. Horse ${h} can never move. The biggest roll is 6 + ${R.five?5:6} = ${hi}.`;
+        R.qcls='win';
+      } else { R.qmsg=`Horse ${h} did not move this time. But it can: ${w[0][0]} + ${w[0][1]} = ${h}. Find a horse that can never move.`; R.qcls='try'; }
+      return;
+    }
+    if(!R.awaiting){ if(!R.fast){ R.msg='Roll the dice first.'; R.cls=''; } return; }
+    const s = R.cur.r + R.cur.b;
+    if(h===s){ moveHorse(); R.awaiting = R.real && R.n<R.goal; }
+    else { R.msg = `${R.cur.r} + ${R.cur.b} is not ${h}. ${countOn(R.cur.r,R.cur.b)} Try again.`; R.cls='try'; }
+  },
+  realR(){ const R=S.race; R.cur.r = R.cur.r%6+1; R.last=0; R.msg=''; },
+  realB(){ const R=S.race; R.cur.b = R.cur.b%6+1; R.last=0; R.msg=''; },
+  optFive(v, el){ S.race.five = el.checked; resetRace(true); S.race.msg = el.checked ? 'New race. The blue die is always 5.' : 'New race with two dice.'; },
+  optReal(v, el){ S.race.real = el.checked; resetRace(true); },
+  raceMore(){ const R=S.race; R.goal+=30; R.qmsg=''; R.msg=''; R.awaiting = R.real; },
+  raceNew(){ resetRace(true); },
+  wTarget(v){ const W=S.ways; W.target=v; W.msg=''; W.cls=''; },
+  wR(v){ S.ways.r=v; S.ways.msg=''; },
+  wB(v){ S.ways.b=v; S.ways.msg=''; },
+  wAdd(){
+    const W=S.ways, t=W.target, s=W.r+W.b, list=W.lists[t];
+    if(!W.r||!W.b) return;
+    if(s!==t){ W.msg = `${W.r} + ${W.b} = ${s}. We want ${t}. ${s>t?'Too big. Try a smaller die.':'Too small. Try a bigger die.'}`; W.cls='try'; return; }
+    if(list.some(([r,b])=>r===W.r&&b===W.b)){ W.msg=`Red ${W.r} + blue ${W.b} is on your list. Find a new way.`; W.cls='try'; return; }
+    list.push([W.r,W.b]); W.msg=`Yes. Red ${W.r} + blue ${W.b} = ${t}.`; W.cls='';
+  },
+  wCheck(){
+    const W=S.ways, t=W.target, list=W.lists[t], all=allWays(t);
+    const has = (r,b) => list.some(([x,y])=>x===r&&y===b);
+    if(list.length===all.length){ W.msg=`Yes! ${t} has ${plural(all.length,'way')}. You found them all.`; W.cls='win'; return; }
+    const turn = list.find(([r,b]) => r!==b && !has(b,r));
+    if(turn){ W.msg=`Red ${turn[0]}, blue ${turn[1]}. Red ${turn[1]}, blue ${turn[0]}. Same roll? Look at the red die.`; W.cls='try'; return; }
+    const miss = all.find(([r,b]) => !has(r,b));
+    W.msg=`More ways are hiding. Try red ${miss[0]}.`; W.cls='try';
+  },
+  wClear(){ const W=S.ways; W.lists[W.target]=[]; W.msg=''; },
+  esTap(s){ const E=S.every; E.vals[s] = (E.vals[s]||0)%6+1; delete E.marks[s]; E.msg=''; },
+  esCheck(){
+    const E=S.every, sums=[2,3,4,5,6,7,8,9,10,11,12]; E.marks={};
+    if(sums.some(s=>!E.vals[s])){ E.msg='Fill in every box first.'; E.cls='try'; return; }
+    let bad=0;
+    for(const s of sums){ const ok = E.vals[s]===nWays(s); E.marks[s]=ok?'ok':'no'; if(!ok && !bad) bad=s; }
+    if(!bad){ E.msg='Yes! 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1. That is all 36 rolls.'; E.cls='win'; return; }
+    const ways=allWays(bad), reds=ways.map(w=>w[0]);
+    if(E.vals[bad]===unordered(bad)){
+      const [r,b]=ways.find(([r,b])=>r<b);
+      E.msg=`Look at ${bad}. Red ${r}, blue ${b}. Red ${b}, blue ${r}. Same roll?`;
+    } else E.msg=`Look at ${bad} again. Red can be ${orList(reds)}${reds.length===1?' only':''}. What is blue each time?`;
+    E.cls='try';
+  },
+  esGrid(){ S.every.grid=!S.every.grid; },
+  g36(v){ S.every.hl = S.every.hl===v ? 0 : v; },
+  tied(h){
+    const E=S.every; E.tmsg='';
+    if(E.tied.includes(h)){ E.tied=E.tied.filter(x=>x!==h); return; }
+    if(E.tied.length>=2) E.tied=[];
+    E.tied.push(h);
+    if(E.tied.length<2) return;
+    const least = Math.min(...[2,3,4,5,6,7,8,9,10,11,12].map(s=>nWays(s)));
+    const wrong = E.tied.filter(x=>nWays(x)!==least);
+    if(!wrong.length){ const t=[...E.tied].sort((a,b)=>a-b); E.tmsg=`Yes. Horses ${t[0]} and ${t[1]} have just 1 way each. They are tied for last.`; E.tcls='win'; return; }
+    const x=wrong[0];
+    E.tmsg = nWays(x)===0 ? `Horse ${x} has 0 ways. It never starts. Look at the horses that can move.` : `Horse ${x} has ${plural(nWays(x),'way')}. Look for horses with just 1 way.`;
+    E.tcls='try'; E.tied=E.tied.filter(y=>!wrong.includes(y));
+  },
+  q(v){ S.talk.q=v; },
+  ev(v){ const ev=S.talk.ev; if(v==='same'){ ev.same=true; ev.diff=false; } else if(v==='diff'){ ev.diff=true; ev.same=false; } else ev[v]=!ev[v]; },
+  cAdd(n){ const T=S.talk; for(let i=0;i<n;i++) T.chart[rnd()+rnd()]++; T.cn+=n; },
+  cRace(){ const T=S.talk, R=S.race; if(!R.n||R.five) return; for(let h=1;h<=12;h++) T.chart[h]+=R.counts[h]; T.cn+=R.n; },
+  cWays(){ S.talk.showWays=!S.talk.showWays; },
+  cClear(){ S.talk.chart=Array(13).fill(0); S.talk.cn=0; },
+  journal(h){
+    const T=S.talk, w=nWays(h); T.j=h;
+    if(h===7){ T.jmsg='Horse 7 has 6 ways. That is the most ways of all.'; T.jcls='win'; }
+    else if(w===0){ T.jmsg=`Horse ${h} has 0 ways. It can never move. Which horse has the most ways?`; T.jcls='try'; }
+    else { T.jmsg=`Horse ${h} has ${plural(w,'way')}. Horse 7 has 6 ways. Which one moves more?`; T.jcls=''; }
+  }
+};
+
+/* ---------- wiring ---------- */
+function handle(e){
+  const tabEl = e.target.closest('[data-tab]');
+  if(tabEl){ S.tab = tabEl.dataset.tab; if(S.tab==='warm') warmFlash(); render(); window.scrollTo(0,0); return; }
+  const el = e.target.closest('[data-act]'); if(!el || el.disabled) return;
+  if(el.tagName==='INPUT' && e.type==='click') return;      // checkboxes use change
+  const v = el.dataset.v, num = v!==undefined && /^\d+$/.test(v) ? +v : v;
+  ACT[el.dataset.act](num, el); render();
+}
+document.addEventListener('click', handle);
+document.addEventListener('change', e => { if(e.target.matches('input[data-act]')) handle(e); });
+$('#resetBtn').onclick = () => { clearTimeout(S.warm.timer); clearInterval(S.race.fast); fresh(); warmFlash(); render(); };
+$('#fsBtn').onclick = () => { try{ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{}); }catch(err){} };
+document.addEventListener('fullscreenchange', () => { $('#fsBtn').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
+
+window.__dice = {allWays, nWays, unordered, countOn};
+fresh(); warmFlash(); render();
+})();
+</script>
+
+<script src="../../assets/home-link.js" defer></script></body></html>
